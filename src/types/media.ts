@@ -5,10 +5,12 @@ export interface Track {
   url: string;
   type: TrackType;
   title: string;
-  thumbnail: string;
+  thumbnail?: string;
   duration?: number;
   startSeconds?: number;
   endSeconds?: number;
+  artist?: string;
+  createdAt?: number;
 }
 
 export interface Playlist {

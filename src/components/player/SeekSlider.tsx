@@ -30,7 +30,7 @@ export function SeekSlider() {
       type="range"
       min={0}
       max={duration}
-      value={currentTime}
+      value={currentTime ?? 0}
       onChange={handleChange}
       className="braun-slider"
       aria-label="Seek"

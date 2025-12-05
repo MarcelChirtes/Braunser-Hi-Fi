@@ -148,17 +148,23 @@ function SortableRow({
           width: 44,
           height: 44,
           borderRadius: 10,
-          background: "#d0d0d0",
-          backgroundImage: track.thumbnail ? `url(${track.thumbnail})` : undefined,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
+          background: track.thumbnail
+            ? `#d0d0d0 url(${track.thumbnail}) center/cover no-repeat`
+            : '#d0d0d0',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontSize: 24,
+          color: '#888',
         }}
-      />
+      >
+        {!track.thumbnail && <span role="img" aria-label="music">🎵</span>}
+      </div>
 
       {/* Labels */}
       <div style={{ display: "flex", flexDirection: "column" }}>
         <span style={{ fontSize: 14 }}>{track.title}</span>
-        <span style={{ fontSize: 11, opacity: 0.6 }}>{track.type}</span>
+        <span style={{ fontSize: 11, opacity: 0.6 }}>{track.artist || track.type}</span>
       </div>
 
       {/* Drag handle + delete */}

@@ -1,14 +1,13 @@
 import { useNavigate } from "react-router-dom";
 import { usePlaylistsStore } from "../../state/usePlaylistsStore";
+import { shallow } from "zustand/shallow";
 
 export function SidebarPlaylists() {
-  const { playlists, createPlaylist, currentPlaylistId, setCurrentPlaylistId } =
-    usePlaylistsStore((s) => ({
-      playlists: s.playlists,
-      createPlaylist: s.createPlaylist,
-      currentPlaylistId: s.currentPlaylistId,
-      setCurrentPlaylistId: s.setCurrentPlaylistId,
-    }));
+  const playlists = usePlaylistsStore((s) => s.playlists);
+  const currentPlaylistId = usePlaylistsStore((s) => s.currentPlaylistId);
+  const createPlaylist = usePlaylistsStore((s) => s.createPlaylist);
+  const setCurrentPlaylistId = usePlaylistsStore((s) => s.setCurrentPlaylistId);
+
   const navigate = useNavigate();
 
   const handleCreate = () => {
@@ -30,10 +29,14 @@ export function SidebarPlaylists() {
         >
           Browser Radio
         </h1>
-        <button className="braun-button braun-button--primary" onClick={handleCreate}>
+        <button
+          className="braun-button braun-button--primary"
+          onClick={handleCreate}
+        >
           + Playlist
         </button>
       </div>
+
       <div style={{ flex: 1, overflowY: "auto" }}>
         {playlists.map((pl) => (
           <div
@@ -49,7 +52,9 @@ export function SidebarPlaylists() {
               fontSize: 12,
               cursor: "pointer",
               background:
-                pl.id === currentPlaylistId ? "rgba(0,0,0,0.16)" : "transparent",
+                pl.id === currentPlaylistId
+                  ? "rgba(0,0,0,0.16)"
+                  : "transparent",
             }}
           >
             {pl.name}

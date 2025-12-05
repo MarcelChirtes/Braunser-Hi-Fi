@@ -8,9 +8,11 @@ export function Shell() {
       <aside className="app-shell__sidebar">
         <SidebarPlaylists />
       </aside>
+
       <main className="app-shell__main">
         <Outlet />
       </main>
+
       <footer className="app-shell__player">
         <PlayerBar />
       </footer>

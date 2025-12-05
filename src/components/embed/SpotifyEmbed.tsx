@@ -9,14 +9,15 @@ export function SpotifyEmbed({
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
   useEffect(() => {
-    onReady?.();
-    onAPI?.({
+    const api: EmbedAPI = {
       play: () => console.warn("Spotify embed cannot play() via API"),
       pause: () => console.warn("Spotify embed cannot pause() via API"),
       seek: () => console.warn("Spotify embed cannot seek() via API"),
       setVolume: () => {},
-    });
-  }, [onAPI, onReady]);
+    };
+    onAPI?.(api);
+    onReady?.();
+  }, [url]);
 
   return (
     <iframe

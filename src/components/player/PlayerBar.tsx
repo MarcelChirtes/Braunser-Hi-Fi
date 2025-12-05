@@ -5,10 +5,8 @@ import { VolumeKnob } from "./VolumeKnob";
 import { SeekSlider } from "./SeekSlider";
 
 export function PlayerBar() {
-  const { playlists, currentPlaylistId } = usePlaylistsStore((s) => ({
-    playlists: s.playlists,
-    currentPlaylistId: s.currentPlaylistId,
-  }));
+  const playlists = usePlaylistsStore((s) => s.playlists);
+  const currentPlaylistId = usePlaylistsStore((s) => s.currentPlaylistId);
   const { currentTrackIndex } = usePlayerStore();
 
   const playlist = playlists.find((p) => p.id === currentPlaylistId);

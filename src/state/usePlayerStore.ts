@@ -49,35 +49,30 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     const { currentTrackIndex, repeat, shuffle } = get();
     if (playlistLength === 0) return;
 
+    let nextIndex = currentTrackIndex;
     if (repeat === "one") {
+      // Stay on current track
       set({ isPlaying: true, currentTime: 0 });
       return;
     }
-
     if (shuffle) {
-      const randomIndex = Math.floor(Math.random() * playlistLength);
-      set({ currentTrackIndex: randomIndex, isPlaying: true, currentTime: 0 });
-      return;
-    }
-
-    let nextIndex = currentTrackIndex + 1;
-    if (nextIndex >= playlistLength) {
-      if (repeat === "all") {
-        nextIndex = 0;
-      } else {
-        nextIndex = playlistLength - 1;
-        set({ isPlaying: false });
+      nextIndex = Math.floor(Math.random() * playlistLength);
+    } else {
+      nextIndex = currentTrackIndex + 1;
+      if (nextIndex >= playlistLength) {
+        nextIndex = repeat === "all" ? 0 : playlistLength - 1;
       }
     }
-
     set({ currentTrackIndex: nextIndex, isPlaying: true, currentTime: 0 });
   },
 
   prevTrack: (playlistLength) => {
     if (playlistLength === 0) return;
-    const { currentTrackIndex } = get();
+    const { currentTrackIndex, repeat } = get();
     let prevIndex = currentTrackIndex - 1;
-    if (prevIndex < 0) prevIndex = 0;
+    if (prevIndex < 0) {
+      prevIndex = repeat === "all" ? playlistLength - 1 : 0;
+    }
     set({ currentTrackIndex: prevIndex, isPlaying: true, currentTime: 0 });
   },
 

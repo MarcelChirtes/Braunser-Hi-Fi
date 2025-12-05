@@ -33,7 +33,19 @@ export function VimeoEmbed({
       playerRef.current.on("ended", () => onEnd?.());
       playerRef.current.on("timeupdate", (d: any) => onProgress?.(d.seconds));
     });
-  }, []);
+
+      return () => {
+        // Cleanup Vimeo player on unmount
+        try {
+          if (playerRef.current && typeof playerRef.current.destroy === 'function') {
+            playerRef.current.destroy();
+          }
+        } catch (e) {
+          // Silently ignore cleanup errors
+        }
+        playerRef.current = null;
+      };
+  }, [url]);
 
   useEffect(() => {
     if (!playerRef.current) return;

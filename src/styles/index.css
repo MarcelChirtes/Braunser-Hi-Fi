@@ -152,3 +152,31 @@ body {
       "player";
   }
 }
+
+/* List item fixes */
+li {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+li > div:first-child {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+}
+
+li > div:last-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+li > span {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

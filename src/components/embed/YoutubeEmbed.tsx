@@ -23,6 +23,7 @@ export function YoutubeEmbed({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const playerRef = useRef<any>(null);
   const progressTimer = useRef<number | null>(null);
+  const readyRef = useRef(false);
 
   useEffect(() => {
     if (!window.YT) {
@@ -48,6 +49,7 @@ export function YoutubeEmbed({
         events: {
           onReady: () => {
             const p = playerRef.current;
+            readyRef.current = true;
             p.setVolume(volume * 100);
             const dur = p.getDuration?.();
             if (typeof dur === "number" && dur > 0 && onDuration) {
@@ -75,14 +77,21 @@ export function YoutubeEmbed({
 
   useEffect(() => {
     const p = playerRef.current;
-    if (!p) return;
+    if (!p || !readyRef.current) return;
+    const videoId = extractYouTubeId(url);
+    p.cueVideoById({ videoId, startSeconds: startSeconds || 0 });
+  }, [url, startSeconds]);
+
+  useEffect(() => {
+    const p = playerRef.current;
+    if (!p || !readyRef.current) return;
     if (playing) p.playVideo();
     else p.pauseVideo();
   }, [playing]);
 
   useEffect(() => {
     const p = playerRef.current;
-    if (!p) return;
+    if (!p || !readyRef.current) return;
     p.setVolume(volume * 100);
   }, [volume]);
 

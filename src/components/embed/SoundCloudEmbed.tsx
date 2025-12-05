@@ -48,7 +48,7 @@ export function SoundCloudEmbed({
         onProgress?.(d.currentPosition / 1000);
       });
     }
-  }, []);
+  }, [url]);
 
   useEffect(() => {
     if (!widgetRef.current) return;

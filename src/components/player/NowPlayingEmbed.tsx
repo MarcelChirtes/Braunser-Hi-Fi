@@ -5,10 +5,8 @@ import { MediaFrame } from "../embed/MediaFrame";
 import type { EmbedAPI } from "../embed/types";
 
 export function NowPlayingEmbed() {
-  const { playlists, currentPlaylistId } = usePlaylistsStore((s) => ({
-    playlists: s.playlists,
-    currentPlaylistId: s.currentPlaylistId,
-  }));
+  const playlists = usePlaylistsStore((s) => s.playlists);
+  const currentPlaylistId = usePlaylistsStore((s) => s.currentPlaylistId);
 
   const {
     currentTrackIndex,
@@ -38,7 +36,7 @@ export function NowPlayingEmbed() {
     if (pendingSeekSeconds == null) return;
     apiRef.current?.seek(pendingSeekSeconds);
     clearPendingSeek();
-  }, [pendingSeekSeconds, clearPendingSeek]);
+  }, [pendingSeekSeconds]);
 
   if (!track) {
     return (
