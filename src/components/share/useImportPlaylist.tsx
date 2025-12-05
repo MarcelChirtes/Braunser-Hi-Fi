@@ -41,7 +41,7 @@ export function useImportPlaylist() {
       });
     });
 
-    navigate(`/playlist/${newId}`);
+    navigate(`/playlist/${newId}`, { replace: true });
   }
 
   return { importFromFile };

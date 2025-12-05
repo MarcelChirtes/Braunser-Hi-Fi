@@ -1,4 +1,4 @@
-# Browser Radio Station
+# Braunser Hi-Fi Station
 
 React + Vite browser-based radio / playlist app.
 

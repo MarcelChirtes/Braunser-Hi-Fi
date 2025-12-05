@@ -14,6 +14,11 @@ export function VimeoEmbed({
 }: EmbedProps & { onAPI?: (api: EmbedAPI | null) => void }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const playerRef = useRef<any>(null);
+  const playingRef = useRef(playing);
+
+  useEffect(() => {
+    playingRef.current = playing;
+  }, [playing]);
 
   useEffect(() => {
     if (!ref.current) return;
@@ -32,6 +37,9 @@ export function VimeoEmbed({
 
       playerRef.current.on("ended", () => onEnd?.());
       playerRef.current.on("timeupdate", (d: any) => onProgress?.(d.seconds));
+      if (playingRef.current) {
+        playerRef.current.play();
+      }
     });
 
       return () => {

@@ -19,6 +19,11 @@ export function SoundCloudEmbed({
 }: EmbedProps & { onAPI?: (api: EmbedAPI | null) => void }) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const widgetRef = useRef<any>(null);
+  const playingRef = useRef(playing);
+
+  useEffect(() => {
+    playingRef.current = playing;
+  }, [playing]);
 
   useEffect(() => {
     if (!window.SC) {
@@ -38,6 +43,9 @@ export function SoundCloudEmbed({
         widgetRef.current.setVolume(volume);
         onAPI?.(api());
         onReady?.();
+        if (playingRef.current) {
+          widgetRef.current.play();
+        }
       });
 
       widgetRef.current.bind(window.SC.Widget.Events.FINISH, () => {

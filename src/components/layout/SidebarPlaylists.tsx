@@ -1,18 +1,34 @@
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { usePlaylistsStore } from "../../state/usePlaylistsStore";
-import { shallow } from "zustand/shallow";
 
 export function SidebarPlaylists() {
   const playlists = usePlaylistsStore((s) => s.playlists);
   const currentPlaylistId = usePlaylistsStore((s) => s.currentPlaylistId);
   const createPlaylist = usePlaylistsStore((s) => s.createPlaylist);
   const setCurrentPlaylistId = usePlaylistsStore((s) => s.setCurrentPlaylistId);
+  const deletePlaylist = usePlaylistsStore((s) => s.deletePlaylist);
 
   const navigate = useNavigate();
+  const location = useLocation();
+  const viewingPlaylistId = location.pathname.startsWith("/playlist/")
+    ? location.pathname.split("/")[2]
+    : undefined;
 
   const handleCreate = () => {
     const id = createPlaylist("New Playlist");
-    navigate(`/playlist/${id}`);
+    navigate(`/playlist/${id}`, { replace: true });
+  };
+
+  const handleRemove = (playlistId: string) => {
+    deletePlaylist(playlistId);
+    if (viewingPlaylistId === playlistId) {
+      const nextId = usePlaylistsStore.getState().currentPlaylistId;
+      if (nextId) {
+        navigate(`/playlist/${nextId}`, { replace: true });
+      } else {
+        navigate("/", { replace: true });
+      }
+    }
   };
 
   return (
@@ -27,7 +43,7 @@ export function SidebarPlaylists() {
             marginBottom: 8,
           }}
         >
-          Browser Radio
+          Braunser Hi-Fi
         </h1>
         <button
           className="braun-button braun-button--primary"
@@ -43,24 +59,60 @@ export function SidebarPlaylists() {
             key={pl.id}
             onClick={() => {
               setCurrentPlaylistId(pl.id);
-              navigate(`/playlist/${pl.id}`);
+              navigate(`/playlist/${pl.id}`, { replace: true });
             }}
             style={{
-              padding: "8px 10px",
-              marginBottom: 4,
-              borderRadius: 999,
+              padding: "10px 12px",
+              marginBottom: 6,
+              borderRadius: 20,
               fontSize: 12,
               cursor: "pointer",
               background:
                 pl.id === currentPlaylistId
-                  ? "rgba(0,0,0,0.16)"
-                  : "transparent",
+                  ? "rgba(0,0,0,0.2)"
+                  : "rgba(0,0,0,0.04)",
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
             }}
           >
-            {pl.name}
+            <span
+              style={{
+                flex: 1,
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+            >
+              {pl.name}
+            </span>
+            <button
+              className="braun-button"
+              style={{ padding: "4px 10px", fontSize: 10, letterSpacing: "0.2em" }}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleRemove(pl.id);
+              }}
+              aria-label={`Remove ${pl.name}`}
+            >
+              Remove
+            </button>
           </div>
         ))}
       </div>
+
+      <p
+        style={{
+          marginTop: 16,
+          fontSize: 11,
+          letterSpacing: "0.12em",
+          textTransform: "uppercase",
+          opacity: 0.75,
+          lineHeight: 1.6,
+        }}
+      >
+        Inspired by Dieter Rams - Braun Hi-Fi.
+      </p>
     </div>
   );
 }

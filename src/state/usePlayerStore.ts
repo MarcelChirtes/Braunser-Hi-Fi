@@ -46,7 +46,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   togglePlayPause: () => set({ isPlaying: !get().isPlaying }),
 
   nextTrack: (playlistLength) => {
-    const { currentTrackIndex, repeat, shuffle } = get();
+    const { currentTrackIndex, repeat, shuffle, isPlaying } = get();
     if (playlistLength === 0) return;
 
     let nextIndex = currentTrackIndex;
@@ -63,17 +63,17 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         nextIndex = repeat === "all" ? 0 : playlistLength - 1;
       }
     }
-    set({ currentTrackIndex: nextIndex, isPlaying: true, currentTime: 0 });
+    set({ currentTrackIndex: nextIndex, isPlaying, currentTime: 0 });
   },
 
   prevTrack: (playlistLength) => {
     if (playlistLength === 0) return;
-    const { currentTrackIndex, repeat } = get();
+    const { currentTrackIndex, repeat, isPlaying } = get();
     let prevIndex = currentTrackIndex - 1;
     if (prevIndex < 0) {
       prevIndex = repeat === "all" ? playlistLength - 1 : 0;
     }
-    set({ currentTrackIndex: prevIndex, isPlaying: true, currentTime: 0 });
+    set({ currentTrackIndex: prevIndex, isPlaying, currentTime: 0 });
   },
 
   setVolume: (volume) => set({ volume }),

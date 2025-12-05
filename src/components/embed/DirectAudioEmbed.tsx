@@ -15,6 +15,11 @@ export function DirectAudioEmbed({
 }: EmbedProps & { onAPI?: (api: EmbedAPI | null) => void }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<number | null>(null);
+  const playingRef = useRef(playing);
+
+  useEffect(() => {
+    playingRef.current = playing;
+  }, [playing]);
 
   useEffect(() => {
     const a = audioRef.current;
@@ -25,6 +30,9 @@ export function DirectAudioEmbed({
 
     a.onloadedmetadata = () => {
       if (a.duration && onDuration) onDuration(a.duration);
+      if (playingRef.current) {
+        void a.play();
+      }
     };
 
     onAPI?.(api());

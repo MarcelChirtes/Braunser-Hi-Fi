@@ -14,17 +14,31 @@ export function MediaFrame({ url, onAPI, ...rest }: Props) {
   const type = detectTrackType(url);
   const commonProps = { url, onAPI, ...rest };
 
+  let embed: JSX.Element | null = null;
+
   switch (type) {
     case "youtube":
-      return <YoutubeEmbed {...commonProps} />;
+      embed = <YoutubeEmbed {...commonProps} />;
+      break;
     case "soundcloud":
-      return <SoundCloudEmbed {...commonProps} />;
+      embed = <SoundCloudEmbed {...commonProps} />;
+      break;
     case "spotify":
-      return <SpotifyEmbed {...commonProps} />;
+      embed = <SpotifyEmbed {...commonProps} />;
+      break;
     case "vimeo":
-      return <VimeoEmbed {...commonProps} />;
+      embed = <VimeoEmbed {...commonProps} />;
+      break;
     case "direct":
     default:
-      return <DirectAudioEmbed {...commonProps} />;
+      embed = <DirectAudioEmbed {...commonProps} />;
+      break;
   }
+
+  return (
+    <div className="embed-frame">
+      {embed}
+      <div className="embed-mask" aria-hidden="true" />
+    </div>
+  );
 }

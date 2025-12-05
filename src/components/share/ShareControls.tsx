@@ -12,6 +12,7 @@ interface Props {
 export function ShareControls({ playlist, readOnly }: Props) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const { importFromFile } = useImportPlaylist();
+  const hasTracks = playlist.tracks.length > 0;
 
   const handleExport = () => {
     const json = exportPlaylistToJSON(playlist);
@@ -46,12 +47,7 @@ export function ShareControls({ playlist, readOnly }: Props) {
 
   return (
     <div
-      style={{
-        display: "flex",
-        gap: 8,
-        alignItems: "center",
-        fontSize: 11,
-      }}
+      className="share-controls"
       onDragOver={(e) => {
         e.preventDefault();
       }}
@@ -65,11 +61,28 @@ export function ShareControls({ playlist, readOnly }: Props) {
     >
       {!readOnly && (
         <>
-          <button className="braun-button" type="button" onClick={handleExport}>
-            Export JSON
+          <button
+            className="braun-button share-controls__button"
+            type="button"
+            onClick={handleExport}
+            aria-label="Export playlist as JSON"
+            disabled={!hasTracks}
+          >
+            <span aria-hidden="true" className="share-controls__icon">
+              ⇩
+            </span>
+            <span className="share-controls__label">Export</span>
           </button>
-          <button className="braun-button" type="button" onClick={handleImportClick}>
-            Import JSON
+          <button
+            className="braun-button share-controls__button"
+            type="button"
+            onClick={handleImportClick}
+            aria-label="Import playlist JSON"
+          >
+            <span aria-hidden="true" className="share-controls__icon">
+              ⇧
+            </span>
+            <span className="share-controls__label">Import</span>
           </button>
           <input
             type="file"
@@ -82,11 +95,16 @@ export function ShareControls({ playlist, readOnly }: Props) {
       )}
       {shareUrl && (
         <button
-          className="braun-button braun-button--primary"
+          className="braun-button braun-button--primary share-controls__button"
           type="button"
           onClick={handleCopyShare}
+          aria-label="Copy share link"
+          disabled={!hasTracks}
         >
-          Share Link
+          <span aria-hidden="true" className="share-controls__icon">
+            ↗
+          </span>
+          <span className="share-controls__label">Share</span>
         </button>
       )}
     </div>

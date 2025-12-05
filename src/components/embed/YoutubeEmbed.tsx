@@ -24,6 +24,11 @@ export function YoutubeEmbed({
   const playerRef = useRef<any>(null);
   const progressTimer = useRef<number | null>(null);
   const readyRef = useRef(false);
+  const playingRef = useRef(playing);
+
+  useEffect(() => {
+    playingRef.current = playing;
+  }, [playing]);
 
   useEffect(() => {
     if (!window.YT) {
@@ -58,6 +63,9 @@ export function YoutubeEmbed({
             onReady?.();
             onAPI?.(apiMethods());
             startProgressTimer();
+            if (playingRef.current) {
+              p.playVideo();
+            }
           },
           onStateChange: (e: any) => {
             if (e.data === window.YT.PlayerState.ENDED) {
@@ -79,7 +87,11 @@ export function YoutubeEmbed({
     const p = playerRef.current;
     if (!p || !readyRef.current) return;
     const videoId = extractYouTubeId(url);
-    p.cueVideoById({ videoId, startSeconds: startSeconds || 0 });
+    if (playingRef.current) {
+      p.loadVideoById({ videoId, startSeconds: startSeconds || 0 });
+    } else {
+      p.cueVideoById({ videoId, startSeconds: startSeconds || 0 });
+    }
   }, [url, startSeconds]);
 
   useEffect(() => {
