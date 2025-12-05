@@ -1,4 +1,4 @@
-import type { Playlist } from "../../types/media";
+import { Playlist } from "../../types/media";
 import { usePlayerStore } from "../../state/usePlayerStore";
 import { usePlaylistsStore } from "../../state/usePlaylistsStore";
 
@@ -8,13 +8,15 @@ import {
   PointerSensor,
   useSensor,
   useSensors,
-  type DragEndEvent,
+  DragEndEvent,
 } from "@dnd-kit/core";
+
 import {
   SortableContext,
   verticalListSortingStrategy,
   useSortable,
 } from "@dnd-kit/sortable";
+
 import { CSS } from "@dnd-kit/utilities";
 
 interface Props {
@@ -22,31 +24,35 @@ interface Props {
   readOnly?: boolean;
 }
 
-export function TrackList({ playlist, readOnly }: Props) {
+export function TrackList({ playlist, readOnly = false }: Props) {
   const { currentTrackIndex, setCurrentTrackIndex, setIsPlaying } =
     usePlayerStore();
+
   const { removeTrack, reorderTracks } = usePlaylistsStore();
 
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
+  // Sensors allow mouse/touch dragging
+  const sensors = useSensors(useSensor(PointerSensor));
 
+  // Triggered when drag ends
   const handleDragEnd = (event: DragEndEvent) => {
     if (readOnly) return;
+
     const { active, over } = event;
     if (!over || active.id === over.id) return;
 
     const oldIndex = playlist.tracks.findIndex((t) => t.id === active.id);
     const newIndex = playlist.tracks.findIndex((t) => t.id === over.id);
+
     if (oldIndex === -1 || newIndex === -1) return;
 
     reorderTracks(playlist.id, oldIndex, newIndex);
   };
 
+  // When playlist is empty
   if (playlist.tracks.length === 0) {
     return (
       <div style={{ borderTop: "1px solid #d0d0d0", paddingTop: 8 }}>
-        <p style={{ fontSize: 13, opacity: 0.8 }}>
-          No tracks yet. Add one above.
-        </p>
+        <p style={{ fontSize: 13, opacity: 0.8 }}>No tracks added yet.</p>
       </div>
     );
   }
@@ -63,13 +69,13 @@ export function TrackList({ playlist, readOnly }: Props) {
           strategy={verticalListSortingStrategy}
         >
           <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-            {playlist.tracks.map((t, index) => (
-              <SortableTrackRow
-                key={t.id}
-                id={t.id}
+            {playlist.tracks.map((track, index) => (
+              <SortableRow
+                key={track.id}
+                id={track.id}
                 index={index}
-                track={t}
-                active={index === currentTrackIndex}
+                track={track}
+                isActive={index === currentTrackIndex}
                 onClick={() => {
                   setCurrentTrackIndex(index);
                   setIsPlaying(true);
@@ -77,9 +83,7 @@ export function TrackList({ playlist, readOnly }: Props) {
                 onRemove={
                   readOnly
                     ? undefined
-                    : () => {
-                        removeTrack(playlist.id, t.id);
-                      }
+                    : () => removeTrack(playlist.id, track.id)
                 }
                 draggable={!readOnly}
               />
@@ -95,23 +99,27 @@ interface RowProps {
   id: string;
   index: number;
   track: Playlist["tracks"][number];
-  active: boolean;
+  isActive: boolean;
   onClick: () => void;
   onRemove?: () => void;
   draggable: boolean;
 }
 
-function SortableTrackRow({
+function SortableRow({
   id,
   track,
-  active,
+  isActive,
   onClick,
   onRemove,
   draggable,
 }: RowProps) {
-  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({
-    id,
-  });
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+  } = useSortable({ id });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -124,55 +132,70 @@ function SortableTrackRow({
       style={{
         ...style,
         display: "grid",
-        gridTemplateColumns: "40px 1fr auto",
+        gridTemplateColumns: "44px 1fr auto",
         alignItems: "center",
-        gap: 12,
-        padding: "6px 8px",
-        borderRadius: 10,
-        background: active ? "rgba(0,0,0,0.08)" : "transparent",
-        fontSize: 13,
+        padding: "8px 10px",
+        marginBottom: 4,
+        borderRadius: 12,
+        background: isActive ? "rgba(0,0,0,0.08)" : "transparent",
         cursor: "pointer",
       }}
       onClick={onClick}
     >
+      {/* Thumbnail */}
       <div
         style={{
-          width: 40,
-          height: 40,
-          borderRadius: 8,
+          width: 44,
+          height: 44,
+          borderRadius: 10,
           background: "#d0d0d0",
           backgroundImage: track.thumbnail ? `url(${track.thumbnail})` : undefined,
           backgroundSize: "cover",
           backgroundPosition: "center",
         }}
       />
-      <div>
-        <div>{track.title}</div>
-        <div style={{ fontSize: 11, opacity: 0.7 }}>{track.type}</div>
+
+      {/* Labels */}
+      <div style={{ display: "flex", flexDirection: "column" }}>
+        <span style={{ fontSize: 14 }}>{track.title}</span>
+        <span style={{ fontSize: 11, opacity: 0.6 }}>{track.type}</span>
       </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+
+      {/* Drag handle + delete */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+        }}
+      >
         {draggable && (
           <span
             {...attributes}
             {...listeners}
             style={{
-              fontSize: 16,
+              fontSize: 18,
               cursor: "grab",
-              userSelect: "none",
               padding: "0 4px",
+              userSelect: "none",
             }}
             onClick={(e) => e.stopPropagation()}
           >
             ☰
           </span>
         )}
+
         {onRemove && (
           <button
-            className="braun-button"
-            type="button"
             onClick={(e) => {
               e.stopPropagation();
               onRemove();
+            }}
+            style={{
+              border: "none",
+              background: "transparent",
+              fontSize: 16,
+              cursor: "pointer",
             }}
           >
             ✕
