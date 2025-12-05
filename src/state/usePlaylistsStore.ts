@@ -53,28 +53,32 @@ function sanitizeTrack(data: unknown): Track | null {
 
 function sanitizePlaylists(value: unknown): Playlist[] {
   if (!Array.isArray(value)) return [];
-  return value
-    .map((entry) => {
-      if (!entry || typeof entry !== "object") return null;
-      const raw = entry as Record<string, unknown>;
-      const tracksArray = Array.isArray(raw.tracks) ? raw.tracks : [];
-      const tracks = tracksArray.map(sanitizeTrack).filter((t): t is Track => Boolean(t));
-      if (!tracks) return null;
-      const createdAt = typeof raw.createdAt === "number" ? raw.createdAt : Date.now();
-      const updatedAt = typeof raw.updatedAt === "number" ? raw.updatedAt : createdAt;
-      return {
-        id: typeof raw.id === "string" ? raw.id : nanoid(),
-        name:
-          typeof raw.name === "string" && raw.name.trim().length > 0
-            ? raw.name
-            : "Untitled Playlist",
-        tracks,
-        createdAt,
-        updatedAt,
-        readOnly: raw.readOnly === true ? true : undefined,
-      } satisfies Playlist;
-    })
-    .filter((pl): pl is Playlist => Boolean(pl));
+  const sanitized: Playlist[] = [];
+  for (const entry of value) {
+    if (!entry || typeof entry !== "object") continue;
+    const raw = entry as Record<string, unknown>;
+    const tracksArray = Array.isArray(raw.tracks) ? raw.tracks : [];
+    const tracks = tracksArray.map(sanitizeTrack).filter((t): t is Track => Boolean(t));
+    const createdAt = typeof raw.createdAt === "number" ? raw.createdAt : Date.now();
+    const updatedAt = typeof raw.updatedAt === "number" ? raw.updatedAt : createdAt;
+    sanitized.push({
+      id: typeof raw.id === "string" ? raw.id : nanoid(),
+      name:
+        typeof raw.name === "string" && raw.name.trim().length > 0
+          ? raw.name
+          : "Untitled Playlist",
+      tracks,
+      createdAt,
+      updatedAt,
+      readOnly:
+        typeof raw.readOnly === "boolean"
+          ? raw.readOnly
+          : raw.readOnly === "true"
+          ? true
+          : undefined,
+    });
+  }
+  return sanitized;
 }
 
 function buildDefaultPlaylist(): Playlist {
