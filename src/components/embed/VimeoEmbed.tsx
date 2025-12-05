@@ -18,7 +18,7 @@ export function VimeoEmbed({
   useEffect(() => {
     if (!ref.current) return;
     playerRef.current = new Player(ref.current, {
-      url,
+      url: url as any,
       controls: false,
     });
 
